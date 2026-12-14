@@ -47,11 +47,11 @@ def _field(value: bytes) -> bytes:
 
 
 def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,
-                      operation: str, boot_nonce: bytes, sequence: int,
+                      operation: str, boot_nonce: bytes, sequence: int, request_nonce: bytes,
                       context_digest: bytes) -> bytes:
-    """Canonical signature input binds owner, command, replay tuple and payload digest."""
+    """Canonical signature input binds owner, command, replay tuple, nonce and payload digest."""
     if (len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64
-            or len(context_digest) != 32):
+            or not 16 <= len(request_nonce) <= 64 or len(context_digest) != 32):
         raise ValueError("invalid key fingerprint, boot nonce, or context digest")
     return (
         COMMAND_DOMAIN
@@ -61,6 +61,7 @@ def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,
         + _field(operation.encode("utf-8"))
         + _field(boot_nonce)
         + _u64(sequence)
+        + _field(request_nonce)
         + context_digest
     )
 
@@ -177,15 +178,15 @@ class GatewayReplayShadow:
             db.close()
 
     def admit(self, *, owner_id: str, stream_id: str, key_fingerprint: bytes,
-              operation: str, boot_nonce: bytes, sequence: int, context_digest: bytes,
-              signature: bytes,
+              operation: str, boot_nonce: bytes, sequence: int, request_nonce: bytes,
+              context_digest: bytes, signature: bytes,
               verify_signature: Callable[[bytes, bytes, bytes], bool],
               now_ms: int | None = None) -> Admission:
         if not owner_id or not stream_id or not operation:
             return Admission(False, "missing owner, stream, or operation")
         if (len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64
-                or len(context_digest) != 32):
-            return Admission(False, "invalid key fingerprint, boot nonce, or context digest")
+                or not 16 <= len(request_nonce) <= 64 or len(context_digest) != 32):
+            return Admission(False, "invalid key fingerprint, boot nonce, request nonce, or context digest")
         if not 0 <= sequence <= MAX_U64:
             return Admission(False, "sequence outside uint64")
         now = int(time.time() * 1000) if now_ms is None else now_ms
@@ -193,7 +194,7 @@ class GatewayReplayShadow:
             return Admission(False, "invalid clock")
         message = admission_message(
             owner_id, stream_id, key_fingerprint, operation, boot_nonce, sequence,
-            context_digest
+            request_nonce, context_digest
         )
         if not verify_signature(key_fingerprint, message, signature):
             return Admission(False, "signature verification failed")
@@ -233,10 +234,18 @@ class GatewayReplayShadow:
                 (owner_id, stream_id),
             ).fetchone()
 
-            reason = 0
+            request_nonce_hash = hashlib.sha256(request_nonce).digest()
+            request_seen = db.execute(
+                """SELECT 1 FROM seen_request_nonces
+                   WHERE owner_id=? AND stream_id=? AND request_nonce_hash=?""",
+                (owner_id, stream_id, request_nonce_hash),
+            ).fetchone()
+            reason = 4 if request_seen else 0
             accepted = False
             highest: int | None = None
-            if state is None:
+            if request_seen:
+                pass
+            elif state is None:
                 seen = db.execute(
                     """SELECT 1 FROM seen_boot_nonces
                        WHERE owner_id=? AND stream_id=? AND boot_nonce=?""",
@@ -308,6 +317,13 @@ class GatewayReplayShadow:
                             (bitmap, owner[3], now, owner_id, stream_id),
                         )
 
+            if accepted:
+                db.execute(
+                    """INSERT INTO seen_request_nonces
+                       (owner_id,stream_id,request_nonce_hash,first_seen_ms)
+                       VALUES(?,?,?,?)""",
+                    (owner_id, stream_id, request_nonce_hash, now),
+                )
             outcome = 1 if accepted else 0
             record_hash = hashlib.sha256(audit_preimage(
                 owner_id, stream_id, boot_nonce, sequence, outcome, reason, previous_hash
@@ -323,6 +339,7 @@ class GatewayReplayShadow:
             return Admission(accepted, {
                 0: "accepted", 1: "duplicate sequence",
                 2: "sequence outside replay window", 3: "boot nonce reuse",
+                4: "request nonce reuse",
             }[reason], highest, record_hash.hex())
         except Exception:
             db.rollback()
