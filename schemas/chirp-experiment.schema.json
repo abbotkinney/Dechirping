@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abbotkinney.github.io/Dechirping/schemas/chirp-experiment.schema.json",
+  "title": "Dechirping Experiment Record",
+  "description": "Evidence-preserving record for a chirp candidate, waveform experiment, capture, or decoding attempt. Unverified candidates remain valid records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidate_id", "name", "status", "medium", "hypothesis", "created_utc"],
+  "properties": {
+    "candidate_id": {"type": "string", "pattern": "^CH-[0-9]{3,}$"},
+    "name": {"type": "string", "minLength": 1},
+    "status": {"enum": ["documented", "reproduced", "experimental", "unverified", "refuted"]},
+    "medium": {"enum": ["acoustic", "optical", "rf", "ble", "wifi", "wired", "simulation", "unknown"]},
+    "family": {"type": "string"},
+    "hypothesis": {"type": "string", "minLength": 1},
+    "source": {"type": ["string", "null"]},
+    "source_class": {"enum": ["primary_specification", "publication", "implementation", "conversation_artifact", "research_hypothesis", "unknown"]},
+    "parameters": {"type": "object", "additionalProperties": true},
+    "sample_format": {"type": ["string", "null"]},
+    "sample_rate_hz": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "payload_mapping": {"type": ["string", "null"]},
+    "generator_revision": {"type": ["string", "null"]},
+    "receiver_revision": {"type": ["string", "null"]},
+    "channel_model": {"type": "object", "additionalProperties": true},
+    "metrics": {"type": "object", "additionalProperties": {"type": ["number", "integer", "string", "boolean", "null"]}},
+    "fixture_paths": {"type": "array", "items": {"type": "string"}},
+    "fixture_sha256": {"type": "array", "items": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}},
+    "result_summary": {"type": ["string", "null"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "created_utc": {"type": "string", "format": "date-time"},
+    "supersedes": {"type": ["string", "null"], "pattern": "^CH-[0-9]{3,}$"}
+  }
+}
