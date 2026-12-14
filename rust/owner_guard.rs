@@ -122,16 +122,18 @@ mod tests {
     }
 
     #[test]
-    fn canonical_command_uses_big_endian_u64() {
+    fn canonical_command_matches_shared_python_vector() {
         let key = [0x11u8; 32];
         let boot = [0x22u8; 16];
-        let context = [0x44u8; 32];
         let request_nonce = [0x55u8; 16];
+        let context = [0x44u8; 32];
         let bytes = admission_message("owner", "radio", &key, "chirp.trigger", &boot,
                                       0x0102030405060708, &request_nonce, &context).unwrap();
-        assert!(bytes.starts_with(COMMAND_DOMAIN));
-        assert_eq!(&bytes[bytes.len()-58..bytes.len()-50], &[1,2,3,4,5,6,7,8]);
-        assert!(bytes.ends_with(&context));
+        let expected_hex = include_str!("../fixtures/owner-admission-v1.hex").trim();
+        let expected: Vec<u8> = expected_hex.as_bytes().chunks_exact(2).map(|pair| {
+            u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()
+        }).collect();
+        assert_eq!(bytes, expected);
     }
 
     #[test]
