@@ -28,4 +28,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Rust parity tests
         working-directory: rust
-        run: cargo test --locked
+        run: cargo test
