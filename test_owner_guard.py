@@ -170,7 +170,7 @@ class OwnerGuardTests(unittest.TestCase):
         a = admission_message(self.owner, self.stream, self.key, "chirp.trigger",
                               self.boot1, 0x0102030405060708, self.request_nonce, self.context)
         self.assertTrue(a.startswith(b"DECHIRPING-OWNER-COMMAND\x01"))
-        self.assertEqual(a[-40:-32], bytes.fromhex("0102030405060708"))
+        self.assertEqual(a[-58:-50], bytes.fromhex("0102030405060708"))
         self.assertEqual(a[-32:], self.context)
 
 
