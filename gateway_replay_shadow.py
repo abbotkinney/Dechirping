@@ -45,7 +45,7 @@ def _field(value: bytes) -> bytes:
     return _u16(len(value)) + value
 
 
-def audit_preimage(owner_id: str, stream_id: str, boot_nonce: bytes,
+def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,\n                      operation: str, boot_nonce: bytes, sequence: int) -> bytes:\n    """Canonical signature input binds identity, scope, boot and sequence."""\n    if len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64:\n        raise ValueError("invalid key fingerprint or boot nonce")\n    return (COMMAND_DOMAIN + _field(owner_id.encode("utf-8"))\n            + _field(stream_id.encode("utf-8")) + key_fingerprint\n            + _field(operation.encode("utf-8")) + _field(boot_nonce) + _u64(sequence))\n\n\ndef audit_preimage(owner_id: str, stream_id: str, boot_nonce: bytes,
                    sequence: int, outcome: int, reason_code: int,
                    previous_hash: bytes) -> bytes:
     """Canonical cross-language audit bytes; all integers are big-endian."""
@@ -137,7 +137,7 @@ class GatewayReplayShadow:
         now = int(time.time() * 1000) if now_ms is None else now_ms
         if now < 0:
             return Admission(False, "invalid clock")
-        if not verify_signature(key_fingerprint, signed_bytes, signature):
+        message = admission_message(owner_id, stream_id, key_fingerprint, operation, boot_nonce, sequence)\n        if not verify_signature(key_fingerprint, message, signature):
             return Admission(False, "signature verification failed")
 
         db = self._connect()
