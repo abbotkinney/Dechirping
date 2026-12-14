@@ -1,0 +1,31 @@
+name: Dechirping owner and replay checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python compile
+        run: python -m compileall -q owner_guard.py gateway_replay_shadow.py test_owner_guard.py
+      - name: Replay and ownership tests
+        run: python -m unittest test_owner_guard -v
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust parity tests
+        working-directory: rust
+        run: cargo test --locked
