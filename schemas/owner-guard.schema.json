@@ -5,14 +5,56 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "owner_id": {"type": "string", "minLength": 1, "maxLength": 256},
-    "stream_id": {"type": "string", "minLength": 1, "maxLength": 256},
-    "key_fingerprint_hex": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
-    "operation": {"type": "string", "minLength": 1, "maxLength": 128},
-    "boot_nonce_hex": {"type": "string", "pattern": "^(?:[0-9a-fA-F]{2}){16,64}$"},
-    "sequence": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-    "signature_hex": {"type": "string", "pattern": "^(?:[0-9a-fA-F]{2})+$"},
-    "now_ms": {"type": "integer", "minimum": 0}
+    "owner_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "stream_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "key_fingerprint_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "boot_nonce_hex": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-fA-F]{2}){16,64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709552000
+    },
+    "signature_hex": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-fA-F]{2})+$"
+    },
+    "now_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "request_nonce_hex": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-fA-F]{2}){16,64}$"
+    }
   },
-  "required": ["owner_id", "stream_id", "key_fingerprint_hex", "operation", "boot_nonce_hex", "sequence", "signature_hex", "now_ms"]
+  "required": [
+    "owner_id",
+    "stream_id",
+    "key_fingerprint_hex",
+    "operation",
+    "boot_nonce_hex",
+    "request_nonce_hex",
+    "sequence",
+    "signature_hex",
+    "now_ms"
+  ]
 }
