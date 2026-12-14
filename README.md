@@ -16,7 +16,7 @@ This repository contains the owner-admission and durable replay-protection layer
 ## Admission order
 
 1. Caller supplies the configured identity verifier; no second identity root is created here.
-2. Signature verification covers a canonical command message binding owner, stream, key fingerprint, operation, boot nonce, and unsigned 64-bit sequence.
+2. Signature verification covers canonical command bytes binding owner, stream, key fingerprint, operation, boot nonce, unsigned 64-bit sequence, single-use request nonce, and SHA-256 digest of the interview/command context.
 3. Owner key activity, validity window, and operation scope are checked.
 4. A SQLite `BEGIN IMMEDIATE` transaction atomically checks and advances the 32-packet replay window.
 5. The accepted or replay-rejected packet is appended to a SHA-256 audit chain.
@@ -27,6 +27,7 @@ This repository contains the owner-admission and durable replay-protection layer
 - Sequence counters are 8-byte big-endian BLOBs, not SQLite signed INTEGERs.
 - The 32-bit replay bitmap is stored in SQLite INTEGER, safely within its signed range.
 - Boot nonces are retained in `seen_boot_nonces`; returning to an earlier boot nonce is rejected.
+- Mutual request nonces are SHA-256 indexed in `seen_request_nonces` and consumed atomically with sequence admission.
 - This is a single-host SQLite coordination point, not a distributed consensus protocol.
 
 ## Compatibility boundaries
