@@ -47,10 +47,12 @@ def _field(value: bytes) -> bytes:
 
 
 def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,
-                      operation: str, boot_nonce: bytes, sequence: int) -> bytes:
-    """Canonical signature input binds identity, scope, boot and sequence."""
-    if len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64:
-        raise ValueError("invalid key fingerprint or boot nonce")
+                      operation: str, boot_nonce: bytes, sequence: int,
+                      context_digest: bytes) -> bytes:
+    """Canonical signature input binds owner, command, replay tuple and payload digest."""
+    if (len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64
+            or len(context_digest) != 32):
+        raise ValueError("invalid key fingerprint, boot nonce, or context digest")
     return (
         COMMAND_DOMAIN
         + _field(owner_id.encode("utf-8"))
@@ -59,6 +61,7 @@ def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,
         + _field(operation.encode("utf-8"))
         + _field(boot_nonce)
         + _u64(sequence)
+        + context_digest
     )
 
 
@@ -174,20 +177,23 @@ class GatewayReplayShadow:
             db.close()
 
     def admit(self, *, owner_id: str, stream_id: str, key_fingerprint: bytes,
-              operation: str, boot_nonce: bytes, sequence: int, signature: bytes,
+              operation: str, boot_nonce: bytes, sequence: int, context_digest: bytes,
+              signature: bytes,
               verify_signature: Callable[[bytes, bytes, bytes], bool],
               now_ms: int | None = None) -> Admission:
         if not owner_id or not stream_id or not operation:
             return Admission(False, "missing owner, stream, or operation")
-        if len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64:
-            return Admission(False, "invalid key fingerprint or boot nonce")
+        if (len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64
+                or len(context_digest) != 32):
+            return Admission(False, "invalid key fingerprint, boot nonce, or context digest")
         if not 0 <= sequence <= MAX_U64:
             return Admission(False, "sequence outside uint64")
         now = int(time.time() * 1000) if now_ms is None else now_ms
         if now < 0:
             return Admission(False, "invalid clock")
         message = admission_message(
-            owner_id, stream_id, key_fingerprint, operation, boot_nonce, sequence
+            owner_id, stream_id, key_fingerprint, operation, boot_nonce, sequence,
+            context_digest
         )
         if not verify_signature(key_fingerprint, message, signature):
             return Admission(False, "signature verification failed")
