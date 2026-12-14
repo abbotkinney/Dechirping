@@ -17,6 +17,7 @@ from typing import Callable
 WINDOW_BITS = 32
 MAX_U64 = (1 << 64) - 1
 AUDIT_DOMAIN = b"DECHIRPING-REPLAY-AUDIT\x01"
+COMMAND_DOMAIN = b"DECHIRPING-OWNER-COMMAND\x01"
 
 
 @dataclass(frozen=True)
@@ -45,19 +46,40 @@ def _field(value: bytes) -> bytes:
     return _u16(len(value)) + value
 
 
-def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,\n                      operation: str, boot_nonce: bytes, sequence: int) -> bytes:\n    """Canonical signature input binds identity, scope, boot and sequence."""\n    if len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64:\n        raise ValueError("invalid key fingerprint or boot nonce")\n    return (COMMAND_DOMAIN + _field(owner_id.encode("utf-8"))\n            + _field(stream_id.encode("utf-8")) + key_fingerprint\n            + _field(operation.encode("utf-8")) + _field(boot_nonce) + _u64(sequence))\n\n\ndef audit_preimage(owner_id: str, stream_id: str, boot_nonce: bytes,
+def admission_message(owner_id: str, stream_id: str, key_fingerprint: bytes,
+                      operation: str, boot_nonce: bytes, sequence: int) -> bytes:
+    """Canonical signature input binds identity, scope, boot and sequence."""
+    if len(key_fingerprint) != 32 or not 16 <= len(boot_nonce) <= 64:
+        raise ValueError("invalid key fingerprint or boot nonce")
+    return (
+        COMMAND_DOMAIN
+        + _field(owner_id.encode("utf-8"))
+        + _field(stream_id.encode("utf-8"))
+        + key_fingerprint
+        + _field(operation.encode("utf-8"))
+        + _field(boot_nonce)
+        + _u64(sequence)
+    )
+
+
+def audit_preimage(owner_id: str, stream_id: str, boot_nonce: bytes,
                    sequence: int, outcome: int, reason_code: int,
                    previous_hash: bytes) -> bytes:
     """Canonical cross-language audit bytes; all integers are big-endian."""
     if outcome not in (0, 1) or len(previous_hash) != 32:
         raise ValueError("invalid audit outcome or previous hash")
-    owner = owner_id.encode("utf-8")
-    stream = stream_id.encode("utf-8")
     if not 16 <= len(boot_nonce) <= 64:
         raise ValueError("boot nonce must be 16..64 bytes")
-    return (AUDIT_DOMAIN + _field(owner) + _field(stream) + _field(boot_nonce)
-            + _u64(sequence) + bytes((outcome,)) + _u16(reason_code)
-            + previous_hash)
+    return (
+        AUDIT_DOMAIN
+        + _field(owner_id.encode("utf-8"))
+        + _field(stream_id.encode("utf-8"))
+        + _field(boot_nonce)
+        + _u64(sequence)
+        + bytes((outcome,))
+        + _u16(reason_code)
+        + previous_hash
+    )
 
 
 class GatewayReplayShadow:
@@ -83,8 +105,11 @@ class GatewayReplayShadow:
         schema = Path(__file__).with_name("gateway_replay_shadow.sql").read_text(
             encoding="utf-8"
         )
-        with self._connect() as db:
+        db = self._connect()
+        try:
             db.executescript(schema)
+        finally:
+            db.close()
 
     def register_owner(self, owner_id: str, key_fingerprint: bytes,
                        operations: tuple[str, ...], *, now_ms: int | None = None,
@@ -95,10 +120,20 @@ class GatewayReplayShadow:
         if not operations or any(not op for op in operations):
             raise ValueError("at least one non-empty operation scope is required")
         now = int(time.time() * 1000) if now_ms is None else now_ms
-        if now < 0 or policy_epoch < 0 or (expires_at_ms is not None and expires_at_ms <= now):
+        if now < 0 or policy_epoch < 0 or (
+            expires_at_ms is not None and expires_at_ms <= now
+        ):
             raise ValueError("invalid owner validity or policy epoch")
-        with self._connect() as db:
+        db = self._connect()
+        try:
             db.execute("BEGIN IMMEDIATE")
+            existing = db.execute(
+                """SELECT policy_epoch FROM owner_keys
+                   WHERE owner_id=? AND key_fingerprint=?""",
+                (owner_id, key_fingerprint),
+            ).fetchone()
+            if existing is not None and policy_epoch < existing[0]:
+                raise ValueError("owner policy epoch rollback")
             db.execute(
                 """INSERT INTO owner_keys(owner_id,key_fingerprint,active,valid_from_ms,
                    expires_at_ms,policy_epoch) VALUES(?,?,1,?,?,?)
@@ -108,25 +143,39 @@ class GatewayReplayShadow:
                    policy_epoch=excluded.policy_epoch""",
                 (owner_id, key_fingerprint, now, expires_at_ms, policy_epoch),
             )
-            db.execute("DELETE FROM owner_scopes WHERE owner_id=? AND key_fingerprint=?", (owner_id, key_fingerprint))
+            db.execute(
+                "DELETE FROM owner_scopes WHERE owner_id=? AND key_fingerprint=?",
+                (owner_id, key_fingerprint),
+            )
             db.executemany(
                 "INSERT INTO owner_scopes(owner_id,key_fingerprint,operation) VALUES(?,?,?)",
                 [(owner_id, key_fingerprint, op) for op in sorted(set(operations))],
             )
             db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     def revoke_owner(self, owner_id: str, key_fingerprint: bytes) -> None:
-        with self._connect() as db:
+        db = self._connect()
+        try:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
                 "UPDATE owner_keys SET active=0 WHERE owner_id=? AND key_fingerprint=?",
                 (owner_id, key_fingerprint),
             )
             db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
 
     def admit(self, *, owner_id: str, stream_id: str, key_fingerprint: bytes,
-              operation: str, boot_nonce: bytes, sequence: int, signed_bytes: bytes,
-              signature: bytes, verify_signature: Callable[[bytes, bytes, bytes], bool],
+              operation: str, boot_nonce: bytes, sequence: int, signature: bytes,
+              verify_signature: Callable[[bytes, bytes, bytes], bool],
               now_ms: int | None = None) -> Admission:
         if not owner_id or not stream_id or not operation:
             return Admission(False, "missing owner, stream, or operation")
@@ -137,7 +186,10 @@ class GatewayReplayShadow:
         now = int(time.time() * 1000) if now_ms is None else now_ms
         if now < 0:
             return Admission(False, "invalid clock")
-        message = admission_message(owner_id, stream_id, key_fingerprint, operation, boot_nonce, sequence)\n        if not verify_signature(key_fingerprint, message, signature):
+        message = admission_message(
+            owner_id, stream_id, key_fingerprint, operation, boot_nonce, sequence
+        )
+        if not verify_signature(key_fingerprint, message, signature):
             return Admission(False, "signature verification failed")
 
         db = self._connect()
@@ -155,7 +207,8 @@ class GatewayReplayShadow:
                 db.rollback()
                 return Admission(False, "owner key outside validity window")
             scope = db.execute(
-                "SELECT 1 FROM owner_scopes WHERE owner_id=? AND key_fingerprint=? AND operation=?",
+                """SELECT 1 FROM owner_scopes
+                   WHERE owner_id=? AND key_fingerprint=? AND operation=?""",
                 (owner_id, key_fingerprint, operation),
             ).fetchone()
             if scope is None:
@@ -186,8 +239,7 @@ class GatewayReplayShadow:
                 if seen:
                     reason = 3
                 else:
-                    accepted, reason = True, 0
-                    highest = sequence
+                    accepted, highest = True, sequence
                     db.execute(
                         """INSERT INTO seen_boot_nonces
                            (owner_id,stream_id,boot_nonce,first_seen_ms) VALUES(?,?,?,?)""",
@@ -197,8 +249,7 @@ class GatewayReplayShadow:
                         """INSERT INTO replay_windows
                            (owner_id,stream_id,boot_nonce,highest_sequence,bitmap,
                             policy_epoch,updated_at_ms) VALUES(?,?,?,?,?,?,?)""",
-                        (owner_id, stream_id, boot_nonce, _u64(sequence), 1,
-                         owner[3], now),
+                        (owner_id, stream_id, boot_nonce, _u64(sequence), 1, owner[3], now),
                     )
             elif bytes(state[0]) != boot_nonce:
                 seen = db.execute(
@@ -209,8 +260,7 @@ class GatewayReplayShadow:
                 if seen:
                     reason = 3
                 else:
-                    accepted, reason = True, 0
-                    highest = sequence
+                    accepted, highest = True, sequence
                     db.execute(
                         """INSERT INTO seen_boot_nonces
                            (owner_id,stream_id,boot_nonce,first_seen_ms) VALUES(?,?,?,?)""",
@@ -227,9 +277,11 @@ class GatewayReplayShadow:
                 bitmap = int(state[2])
                 if sequence > highest:
                     shift = sequence - highest
-                    bitmap = 1 if shift >= WINDOW_BITS else ((bitmap << shift) | 1) & 0xFFFFFFFF
+                    bitmap = 1 if shift >= WINDOW_BITS else (
+                        (bitmap << shift) | 1
+                    ) & 0xFFFFFFFF
                     highest = sequence
-                    accepted, reason = True, 0
+                    accepted = True
                     db.execute(
                         """UPDATE replay_windows SET highest_sequence=?,bitmap=?,
                            policy_epoch=?,updated_at_ms=? WHERE owner_id=? AND stream_id=?""",
@@ -243,7 +295,7 @@ class GatewayReplayShadow:
                         reason = 1
                     else:
                         bitmap |= 1 << distance
-                        accepted, reason = True, 0
+                        accepted = True
                         db.execute(
                             """UPDATE replay_windows SET bitmap=?,policy_epoch=?,updated_at_ms=?
                                WHERE owner_id=? AND stream_id=?""",
@@ -263,8 +315,8 @@ class GatewayReplayShadow:
             )
             db.commit()
             return Admission(accepted, {
-                0: "accepted", 1: "duplicate sequence", 2: "sequence outside replay window",
-                3: "boot nonce reuse",
+                0: "accepted", 1: "duplicate sequence",
+                2: "sequence outside replay window", 3: "boot nonce reuse",
             }[reason], highest, record_hash.hex())
         except Exception:
             db.rollback()
