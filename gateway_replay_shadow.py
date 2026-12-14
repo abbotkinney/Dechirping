@@ -108,10 +108,10 @@ class GatewayReplayShadow:
                    policy_epoch=excluded.policy_epoch""",
                 (owner_id, key_fingerprint, now, expires_at_ms, policy_epoch),
             )
-            db.execute("DELETE FROM owner_scopes WHERE owner_id=?", (owner_id,))
+            db.execute("DELETE FROM owner_scopes WHERE owner_id=? AND key_fingerprint=?", (owner_id, key_fingerprint))
             db.executemany(
-                "INSERT INTO owner_scopes(owner_id,operation) VALUES(?,?)",
-                [(owner_id, op) for op in sorted(set(operations))],
+                "INSERT INTO owner_scopes(owner_id,key_fingerprint,operation) VALUES(?,?,?)",
+                [(owner_id, key_fingerprint, op) for op in sorted(set(operations))],
             )
             db.commit()
 
@@ -155,8 +155,8 @@ class GatewayReplayShadow:
                 db.rollback()
                 return Admission(False, "owner key outside validity window")
             scope = db.execute(
-                "SELECT 1 FROM owner_scopes WHERE owner_id=? AND operation=?",
-                (owner_id, operation),
+                "SELECT 1 FROM owner_scopes WHERE owner_id=? AND key_fingerprint=? AND operation=?",
+                (owner_id, key_fingerprint, operation),
             ).fetchone()
             if scope is None:
                 db.rollback()
