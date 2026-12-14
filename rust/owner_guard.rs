@@ -59,7 +59,7 @@ fn put_field(out: &mut Vec<u8>, value: &[u8]) -> Result<(), &'static str> {
 /// Exact signature input shared with gateway_replay_shadow.py.
 pub fn admission_message(
     owner_id: &str, stream_id: &str, key_fingerprint: &[u8; 32],
-    operation: &str, boot_nonce: &[u8], sequence: u64,
+    operation: &str, boot_nonce: &[u8], sequence: u64, context_digest: &[u8; 32],
 ) -> Result<Vec<u8>, &'static str> {
     if !(16..=64).contains(&boot_nonce.len()) { return Err("boot nonce must be 16..64 bytes"); }
     let mut out = Vec::with_capacity(160);
@@ -70,6 +70,7 @@ pub fn admission_message(
     put_field(&mut out, operation.as_bytes())?;
     put_field(&mut out, boot_nonce)?;
     out.extend_from_slice(&sequence.to_be_bytes());
+    out.extend_from_slice(context_digest);
     Ok(out)
 }
 
@@ -121,10 +122,12 @@ mod tests {
     fn canonical_command_uses_big_endian_u64() {
         let key = [0x11u8; 32];
         let boot = [0x22u8; 16];
+        let context = [0x44u8; 32];
         let bytes = admission_message("owner", "radio", &key, "chirp.trigger", &boot,
-                                      0x0102030405060708).unwrap();
+                                      0x0102030405060708, &context).unwrap();
         assert!(bytes.starts_with(COMMAND_DOMAIN));
-        assert!(bytes.ends_with(&[1,2,3,4,5,6,7,8]));
+        assert_eq!(&bytes[bytes.len()-40..bytes.len()-32], &[1,2,3,4,5,6,7,8]);
+        assert!(bytes.ends_with(&context));
     }
 
     #[test]
