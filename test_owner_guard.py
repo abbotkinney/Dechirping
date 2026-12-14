@@ -19,6 +19,7 @@ class OwnerGuardTests(unittest.TestCase):
         self.boot1 = bytes(range(16))
         self.boot2 = bytes(range(16, 32))
         self.context = hashlib.sha256(b"test interview context").digest()
+        self.request_nonce = b"request-nonce-0001"
         self.guard.register(self.owner, self.key, ("chirp.trigger", "telemetry.read"),
                             now_ms=1000, expires_at_ms=100000, policy_epoch=1)
 
@@ -27,14 +28,14 @@ class OwnerGuardTests(unittest.TestCase):
         return signature == hashlib.sha256(key + message).digest()
 
     def signed(self, boot, seq, op="chirp.trigger"):
-        message = admission_message(self.owner, self.stream, self.key, op, boot, seq, self.context)
+        message = admission_message(self.owner, self.stream, self.key, op, boot, seq, self.request_nonce, self.context)
         return hashlib.sha256(self.key + message).digest()
 
     def admit(self, seq, boot=None, op="chirp.trigger", now=2000):
         boot = self.boot1 if boot is None else boot
         return self.guard.admit(
             owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
-            operation=op, boot_nonce=boot, sequence=seq, context_digest=self.context,
+            operation=op, boot_nonce=boot, sequence=seq, request_nonce=self.request_nonce, context_digest=self.context,
             signature=self.signed(boot, seq, op), verify_signature=self.verifier,
             now_ms=now,
         )
@@ -81,7 +82,7 @@ class OwnerGuardTests(unittest.TestCase):
         wrong_signature = self.signed(boot=self.boot1, seq=3, op="telemetry.read")
         result = self.guard.admit(
             owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
-            operation="chirp.trigger", boot_nonce=self.boot1, sequence=3,
+            operation="chirp.trigger", boot_nonce=self.boot1, sequence=3, request_nonce=self.request_nonce,
             context_digest=self.context, signature=wrong_signature, verify_signature=self.verifier, now_ms=2000,
         )
         self.assertFalse(result.accepted)
@@ -133,7 +134,7 @@ class OwnerGuardTests(unittest.TestCase):
         reopened = OwnerGuard(self.db)
         result = reopened.admit(
             owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
-            operation="chirp.trigger", boot_nonce=self.boot1, sequence=44,
+            operation="chirp.trigger", boot_nonce=self.boot1, sequence=44, request_nonce=self.request_nonce,
             context_digest=self.context, signature=self.signed(self.boot1, 44), verify_signature=self.verifier,
             now_ms=2001,
         )
@@ -142,7 +143,7 @@ class OwnerGuardTests(unittest.TestCase):
 
     def test_audit_preimage_is_stable(self):
         a = admission_message(self.owner, self.stream, self.key, "chirp.trigger",
-                              self.boot1, 0x0102030405060708, self.context)
+                              self.boot1, 0x0102030405060708, self.request_nonce, self.context)
         self.assertTrue(a.startswith(b"DECHIRPING-OWNER-COMMAND\x01"))
         self.assertEqual(a[-40:-32], bytes.fromhex("0102030405060708"))
         self.assertEqual(a[-32:], self.context)
