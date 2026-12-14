@@ -99,7 +99,7 @@ class OwnerGuardTests(unittest.TestCase):
         result = self.guard.admit(
             owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
             operation="chirp.trigger", boot_nonce=self.boot1, sequence=11,
-            context_digest=altered, signature=signature,
+            request_nonce=self.request_nonce, context_digest=altered, signature=signature,
             verify_signature=self.verifier, now_ms=2000,
         )
         self.assertFalse(result.accepted)
