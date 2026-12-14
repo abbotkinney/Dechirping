@@ -166,6 +166,15 @@ class OwnerGuardTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(result.reason, "duplicate sequence")
 
+    def test_python_matches_shared_rust_admission_vector(self):
+        vector = admission_message(
+            "owner", "radio", bytes([0x11]) * 32, "chirp.trigger",
+            bytes([0x22]) * 16, 0x0102030405060708,
+            bytes([0x55]) * 16, bytes([0x44]) * 32,
+        )
+        expected = (Path(__file__).parent / "fixtures" / "owner-admission-v1.hex").read_text().strip()
+        self.assertEqual(vector.hex(), expected)
+
     def test_audit_preimage_is_stable(self):
         a = admission_message(self.owner, self.stream, self.key, "chirp.trigger",
                               self.boot1, 0x0102030405060708, self.request_nonce, self.context)
