@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abbotkinney.github.io/Dechirping/schemas/chirp-trigger.schema.json",
+  "title": "Dechirping Chirp Trigger",
+  "description": "Transport-neutral application command for requesting a bounded chirp operation. This is a control-plane schema only; adapters must map it to the selected transport and existing wire format without changing F1-F4 or oscar.golden_vectors.v2.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "command_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "description": "Caller-generated identifier used to correlate the request and its audit result."
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Stable identifier of the intended Arduino or gateway receiver."
+    },
+    "action": {
+      "type": "string",
+      "const": "chirp"
+    },
+    "frequency_hz": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 20000,
+      "description": "Requested tone frequency in hertz. Receiver hardware may enforce a narrower supported range."
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5000,
+      "description": "Maximum requested output duration in milliseconds."
+    },
+    "repeat_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "default": 1,
+      "description": "Number of bounded repetitions. Receivers must enforce the maximum even if a sender does not."
+    },
+    "issued_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sender timestamp in Unix epoch milliseconds, when available."
+    },
+    "expires_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Optional expiry timestamp in Unix epoch milliseconds. Receivers should reject expired requests when a trustworthy clock is available."
+    }
+  },
+  "required": [
+    "schema_version",
+    "command_id",
+    "target_id",
+    "action",
+    "frequency_hz",
+    "duration_ms"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": ["issued_at_ms", "expires_at_ms"]
+      },
+      "then": {
+        "properties": {
+          "expires_at_ms": {
+            "minimum": 0
+          }
+        }
+      }
+    }
+  ]
+}
