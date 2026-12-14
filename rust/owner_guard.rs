@@ -130,7 +130,7 @@ mod tests {
         let bytes = admission_message("owner", "radio", &key, "chirp.trigger", &boot,
                                       0x0102030405060708, &request_nonce, &context).unwrap();
         assert!(bytes.starts_with(COMMAND_DOMAIN));
-        assert_eq!(&bytes[bytes.len()-56..bytes.len()-48], &[1,2,3,4,5,6,7,8]);
+        assert_eq!(&bytes[bytes.len()-58..bytes.len()-50], &[1,2,3,4,5,6,7,8]);
         assert!(bytes.ends_with(&context));
     }
 
