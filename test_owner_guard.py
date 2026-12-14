@@ -20,6 +20,7 @@ class OwnerGuardTests(unittest.TestCase):
         self.boot2 = bytes(range(16, 32))
         self.context = hashlib.sha256(b"test interview context").digest()
         self.request_nonce = b"request-nonce-0001"
+        self.call_no = 0
         self.guard.register(self.owner, self.key, ("chirp.trigger", "telemetry.read"),
                             now_ms=1000, expires_at_ms=100000, policy_epoch=1)
 
@@ -27,16 +28,19 @@ class OwnerGuardTests(unittest.TestCase):
     def verifier(key, message, signature):
         return signature == hashlib.sha256(key + message).digest()
 
-    def signed(self, boot, seq, op="chirp.trigger"):
-        message = admission_message(self.owner, self.stream, self.key, op, boot, seq, self.request_nonce, self.context)
+    def signed(self, boot, seq, op="chirp.trigger", request_nonce=None):
+        nonce = self.request_nonce if request_nonce is None else request_nonce
+        message = admission_message(self.owner, self.stream, self.key, op, boot, seq, nonce, self.context)
         return hashlib.sha256(self.key + message).digest()
 
     def admit(self, seq, boot=None, op="chirp.trigger", now=2000):
         boot = self.boot1 if boot is None else boot
+        self.call_no += 1
+        nonce = hashlib.sha256(f"{seq}:{self.call_no}".encode()).digest()[:16]
         return self.guard.admit(
             owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
-            operation=op, boot_nonce=boot, sequence=seq, request_nonce=self.request_nonce, context_digest=self.context,
-            signature=self.signed(boot, seq, op), verify_signature=self.verifier,
+            operation=op, boot_nonce=boot, sequence=seq, request_nonce=nonce, context_digest=self.context,
+            signature=self.signed(boot, seq, op, nonce), verify_signature=self.verifier,
             now_ms=now,
         )
 
@@ -100,6 +104,27 @@ class OwnerGuardTests(unittest.TestCase):
         )
         self.assertFalse(result.accepted)
         self.assertIn("signature", result.reason)
+
+
+    def test_request_nonce_is_single_use_across_new_sequences(self):
+        nonce = self.request_nonce
+        first = self.guard.admit(
+            owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
+            operation="chirp.trigger", boot_nonce=self.boot1, sequence=20,
+            request_nonce=nonce, context_digest=self.context,
+            signature=self.signed(self.boot1, 20, request_nonce=nonce),
+            verify_signature=self.verifier, now_ms=2000,
+        )
+        self.assertTrue(first.accepted)
+        second = self.guard.admit(
+            owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
+            operation="chirp.trigger", boot_nonce=self.boot1, sequence=21,
+            request_nonce=nonce, context_digest=self.context,
+            signature=self.signed(self.boot1, 21, request_nonce=nonce),
+            verify_signature=self.verifier, now_ms=2001,
+        )
+        self.assertFalse(second.accepted)
+        self.assertEqual(second.reason, "request nonce reuse")
 
     def test_scope_is_enforced(self):
         result = self.admit(1, op="owner.revoke")
