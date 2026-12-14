@@ -27,7 +27,7 @@ class OwnerGuard:
         self.replay.revoke_owner(owner_id, key_fingerprint)
 
     def admit(self, *, owner_id: str, stream_id: str, key_fingerprint: bytes,
-              operation: str, boot_nonce: bytes, sequence: int, context_digest: bytes,
+              operation: str, boot_nonce: bytes, sequence: int, request_nonce: bytes, context_digest: bytes,
               signature: bytes,
               verify_signature: Callable[[bytes, bytes, bytes], bool],
               now_ms: int) -> Admission:
@@ -35,7 +35,7 @@ class OwnerGuard:
         return self.replay.admit(
             owner_id=owner_id, stream_id=stream_id, key_fingerprint=key_fingerprint,
             operation=operation, boot_nonce=boot_nonce, sequence=sequence,
-            context_digest=context_digest, signature=signature, verify_signature=verify_signature, now_ms=now_ms,
+            request_nonce=request_nonce, context_digest=context_digest, signature=signature, verify_signature=verify_signature, now_ms=now_ms,
         )
 
 
