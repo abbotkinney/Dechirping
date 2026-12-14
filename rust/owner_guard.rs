@@ -114,7 +114,7 @@ mod tests {
     fn u64_max_does_not_overflow() {
         let mut w = ReplayWindow::new(u64::MAX - 1);
         assert!(matches!(w.admit(u64::MAX), ReplayResult::Accepted { .. }));
-        assert!(matches!(w.admit(u64::MAX - 1), ReplayResult::Accepted { .. }));
+        assert!(matches!(w.admit(u64::MAX - 1), ReplayResult::Duplicate { .. }));
     }
 
     #[test]
