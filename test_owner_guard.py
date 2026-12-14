@@ -87,6 +87,19 @@ class OwnerGuardTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertIn("signature", result.reason)
 
+
+    def test_signature_binds_context_digest(self):
+        signature = self.signed(self.boot1, 11)
+        altered = hashlib.sha256(b"different interview").digest()
+        result = self.guard.admit(
+            owner_id=self.owner, stream_id=self.stream, key_fingerprint=self.key,
+            operation="chirp.trigger", boot_nonce=self.boot1, sequence=11,
+            context_digest=altered, signature=signature,
+            verify_signature=self.verifier, now_ms=2000,
+        )
+        self.assertFalse(result.accepted)
+        self.assertIn("signature", result.reason)
+
     def test_scope_is_enforced(self):
         result = self.admit(1, op="owner.revoke")
         self.assertFalse(result.accepted)
@@ -131,7 +144,8 @@ class OwnerGuardTests(unittest.TestCase):
         a = admission_message(self.owner, self.stream, self.key, "chirp.trigger",
                               self.boot1, 0x0102030405060708, self.context)
         self.assertTrue(a.startswith(b"DECHIRPING-OWNER-COMMAND\x01"))
-        self.assertTrue(a.endswith(bytes.fromhex("0102030405060708")))
+        self.assertEqual(a[-40:-32], bytes.fromhex("0102030405060708"))
+        self.assertEqual(a[-32:], self.context)
 
 
 if __name__ == "__main__":
