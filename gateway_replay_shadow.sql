@@ -58,3 +58,11 @@ CREATE TABLE IF NOT EXISTS replay_audit (
 
 CREATE INDEX IF NOT EXISTS replay_audit_owner_stream
 ON replay_audit(owner_id, stream_id, audit_id);
+
+CREATE TABLE IF NOT EXISTS seen_request_nonces (
+    owner_id TEXT NOT NULL,
+    stream_id TEXT NOT NULL,
+    request_nonce_hash BLOB NOT NULL CHECK(length(request_nonce_hash) = 32),
+    first_seen_ms INTEGER NOT NULL CHECK(first_seen_ms >= 0),
+    PRIMARY KEY(owner_id, stream_id, request_nonce_hash)
+) WITHOUT ROWID;
