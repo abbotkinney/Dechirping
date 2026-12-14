@@ -1,6 +1,5 @@
 -- Dechirping GatewayReplayShadow v1
--- One-host SQLite persistence. Sequence numbers are unsigned 64-bit big-endian BLOBs
--- so SQLite's signed INTEGER limit cannot truncate valid protocol counters.
+-- One-host SQLite persistence. Unsigned counters are stored as 8-byte big-endian BLOBs.
 PRAGMA journal_mode = WAL;
 PRAGMA synchronous = FULL;
 PRAGMA foreign_keys = ON;
@@ -18,9 +17,11 @@ CREATE TABLE IF NOT EXISTS owner_keys (
 
 CREATE TABLE IF NOT EXISTS owner_scopes (
     owner_id TEXT NOT NULL,
+    key_fingerprint BLOB NOT NULL CHECK(length(key_fingerprint) = 32),
     operation TEXT NOT NULL,
-    PRIMARY KEY(owner_id, operation),
-    FOREIGN KEY(owner_id) REFERENCES owner_keys(owner_id) ON DELETE CASCADE
+    PRIMARY KEY(owner_id, key_fingerprint, operation),
+    FOREIGN KEY(owner_id, key_fingerprint)
+      REFERENCES owner_keys(owner_id, key_fingerprint) ON DELETE CASCADE
 ) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS seen_boot_nonces (
