@@ -53,6 +53,14 @@ proof of over-the-air performance. The taper test deliberately searches eight
 peaks: when amplitudes are tapered, the six strongest local maxima can omit a
 weak chord tone. That limitation is recorded rather than hidden.
 
+## Lexicon note: induction and inducement
+
+The recovered discussion distinguishes **induction** (the physical mechanism
+that creates or carries the waveform) from **inducement** (the reason, address,
+or payload that motivates sending it). This is retained as conceptual
+vocabulary from the source conversation, not asserted as a new RF parameter
+or protocol field.
+
 ## The acre calculation from the source discussion
 
 The recovered discussion chose the side of a square with area one acre as the
