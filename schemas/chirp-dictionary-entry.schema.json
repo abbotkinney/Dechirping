@@ -91,7 +91,7 @@
         "properties": {
           "evidence_id": { "type": "string", "minLength": 1 },
           "class": {
-            "enum": ["primary_source", "published_reference", "synthetic_fixture", "known_capture", "unknown_capture", "derived_signal", "test_report", "review_record"]
+            "enum": ["primary_source", "published_reference", "synthetic_fixture", "known_capture", "unknown_capture", "derived_signal", "test_report", "review_record", "implementation_artifact", "conversation_artifact"]
           },
           "description": { "type": "string", "minLength": 1 },
           "uri": { "type": ["string", "null"] },
