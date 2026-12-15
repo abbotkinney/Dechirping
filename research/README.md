@@ -42,3 +42,8 @@ This list is a set of research tracks, not a claim that the original 50-entry ca
 ## Decision rule
 
 A failed test rejects only the tested hypothesis under the recorded conditions. It does not justify deleting the candidate. Preserve the original record and create a new revision for changed parameters or a new receiver.
+
+
+## Swept-waveform dechirping research
+
+The dedicated [dechirping research folder](dechirping/README.md) contains LFM stretch-processing derivations, FMCW range-Doppler processing, Frank/P3/P4 polyphase notes, HFM time-scaling analysis, ionospheric group-delay notes, a runnable Python simulation, and a historical source register.
