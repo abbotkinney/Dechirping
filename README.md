@@ -26,7 +26,8 @@ Do not silently convert `unverified` into `unsupported` or `refuted`.
 
 ## Repository layout
 
-- `research/`: lab method, candidate register policy, experiment records, and the [dechirping research lab](research/dechirping/README.md) (mathematics, reproducible Python simulation, and historical source register).
+- `research/`: lab method, candidate register policy, experiment records, and the [dechirping research lab](research/dechirping/README.md).
+- `research/dechirping/composition_chirp/`: safe experimental area for recovered chord/chirp work; isolated from RP13, RP13E, Canoe, and LWeb integration.
 - `schemas/chirp-experiment.schema.json`: machine-readable experiment record contract.
 - `owner_guard.py`, `gateway_replay_shadow.py`, and `rust/`: supporting owner-admission and replay protection. These are supporting infrastructure, not the purpose of Dechirping.
 - `schemas/chirp-trigger.schema.json`: application-level trigger contract; not a waveform catalogue or modem.
