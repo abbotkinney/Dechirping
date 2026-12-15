@@ -1,0 +1,147 @@
+{
+  "schema_version": "1",
+  "entry_id": "EXP-REV-HYMN-ACOUSTIC-001",
+  "canonical_name": "Reversible Hymn Acoustic Chirp Experiment",
+  "aliases": [
+    "Reversal Hymn Magic-Square Acoustic Beacon",
+    "Reversible Hymn / Chirp Beacon"
+  ],
+  "kind": "experiment",
+  "status": "experimental",
+  "medium": "acoustic",
+  "family": "multi-tone frequency-shift keyed acoustic beacon",
+  "definition": "An experimental acoustic beacon that maps a reversible 4x4 magic-square reading into a 16-symbol multi-tone sequence with a two-tone synchronization preamble. The implementation includes an audible profile and a near-ultrasonic profile. It is a research experiment, not an established RF protocol.",
+  "parameters": {
+    "matrix_order": 4,
+    "original_square": [
+      96,
+      11,
+      89,
+      68,
+      88,
+      69,
+      91,
+      16,
+      61,
+      86,
+      18,
+      99,
+      19,
+      98,
+      66,
+      81
+    ],
+    "row_column_diagonal_sum": 264,
+    "payload_symbols": 16,
+    "synchronization_tones_hz": {
+      "ultrasonic": [
+        17200,
+        19000
+      ],
+      "audible": [
+        220,
+        523.25
+      ]
+    },
+    "ultrasonic_tones_hz": [
+      17600,
+      17800,
+      18000,
+      18200,
+      18400,
+      18600,
+      18800
+    ],
+    "audible_tones_hz": [
+      261.63,
+      293.66,
+      329.63,
+      349.23,
+      392,
+      440,
+      493.88
+    ],
+    "sample_format": "16-bit PCM WAV decoder input",
+    "caution": "The magic-square sum is not a packet checksum; use a real CRC for transport integrity."
+  },
+  "symbol_mapping": {
+    "mapping_description": "Each matrix value is transformed through the documented 180-degree digit-reversal mapping and reduced into one of seven tone symbols; the packed lookup table stores forward and reverse symbol values.",
+    "lut_generated_from_formula": true
+  },
+  "encoding": {
+    "artifact": "research/acoustic-hymn/hymn_chirp.html",
+    "status": "implementation present; physical acoustic path unverified"
+  },
+  "decoding": {
+    "artifact": "research/acoustic-hymn/decode_wav.py",
+    "status": "16-bit PCM WAV decoder implementation present; acoustic recording path unverified"
+  },
+  "attribution": {
+    "origin_class": "conversation_artifact",
+    "creator": null,
+    "contributor": [],
+    "source_title": "reversal hymns magic square - Google Search / AI Mode conversation, December 10, 2026",
+    "publisher": "Google Search AI Mode (conversation artifact; not asserted as originator of the underlying mathematics)",
+    "source_url": null,
+    "citation": "User-supplied search conversation and the repository's reversible hymn implementation. The original source/creator of the magic-square construction has not been established.",
+    "license": null,
+    "attribution_text": null,
+    "credit_status": "unknown",
+    "notes": [
+      "Do not attribute the underlying magic-square construction to Google AI Mode without locating its primary source.",
+      "The repository implementation is preserved as an experiment; original mathematical authorship remains unresolved."
+    ]
+  },
+  "verification": {
+    "state": "not_tested",
+    "claims": [
+      "A browser tone generator and 16-bit PCM WAV decoder are present in the repository.",
+      "The code derives the packed lookup table from its stated transformation formula.",
+      "No phone speaker-to-microphone recording test or physical acoustic validation is claimed."
+    ],
+    "evidence_ids": [
+      "EV-REV-HYMN-HTML",
+      "EV-REV-HYMN-DECODER",
+      "EV-REV-HYMN-README"
+    ],
+    "test_conditions": null,
+    "reviewers": [],
+    "reviewed_utc": null,
+    "limitations": [
+      "Acoustic loopback has not been validated.",
+      "Near-ultrasonic response is hardware-dependent.",
+      "This experiment does not implement BLE or LoRa RF.",
+      "The 264 magic-square sum is not a transport integrity check."
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-REV-HYMN-HTML",
+      "class": "implementation_artifact",
+      "description": "Standalone browser tone generator for audible and near-ultrasonic acoustic profiles.",
+      "uri": "research/acoustic-hymn/hymn_chirp.html",
+      "sha256": null,
+      "created_utc": "2026-12-14T00:00:00Z"
+    },
+    {
+      "evidence_id": "EV-REV-HYMN-DECODER",
+      "class": "implementation_artifact",
+      "description": "Standard-library Python decoder for 16-bit PCM WAV with synchronization detection and 16 tone decisions.",
+      "uri": "research/acoustic-hymn/decode_wav.py",
+      "sha256": null,
+      "created_utc": "2026-12-14T00:00:00Z"
+    },
+    {
+      "evidence_id": "EV-REV-HYMN-README",
+      "class": "review_record",
+      "description": "Experiment notes, corrected lookup-table calculation, medium limitations, and explicit statement that physical acoustic recording is unvalidated.",
+      "uri": "research/acoustic-hymn/README.md",
+      "sha256": null,
+      "created_utc": "2026-12-14T00:00:00Z"
+    }
+  ],
+  "supersedes": null,
+  "related_entries": [],
+  "created_utc": "2026-12-14T00:00:00Z",
+  "updated_utc": null
+}
