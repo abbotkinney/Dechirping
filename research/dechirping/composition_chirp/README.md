@@ -13,6 +13,12 @@ and includes **Petrushka** as a comparison fixture:
 - Augurs: pitch classes `[3, 4, 7, 8, 10, 11]`.
 - Petrushka: pitch classes `[0, 1, 4, 6, 7, 10]`.
 
+The recovered ten-entry catalogue is preserved in the module: Petrushka,
+Augurs, Tristan, Mystic, AccordResonance, WholeTone, Octatonic, ZCell,
+Cluster, and Grandmother. The Grandmother interval walk is also retained as
+`[11, 2, 9, 4, 7, 6, 5, 8, 3, 10, 1]`; its beta check confirms that the walk
+visits all twelve pitch classes.
+
 The base chirp is the quadratic-phase form already present in the recovered
 `chirp/core.py`. For each pitch class `pc`, synthesis adds a frequency offset
 `exp(2πi · (pc/12) · n)`; the sum is normalized by `sqrt(number_of_tones)`.
@@ -74,7 +80,8 @@ this folder are a small, self-contained beta adaptation; they do not replace
 the recovered source or claim that the historical `dechirping` catalogue
 has been fully restored.
 
-Next research additions should preserve the source's other chord sets,
-Grandmother interval sequence, and the Theodorus purpose/gap ladder as
-separate experiment records. Do not combine their indexing rules until their
-relationship has been explicitly tested and recorded.
+Next research additions should give the remaining chord families their own
+readout/noise tests and preserve the Theodorus purpose/gap ladder as a separate
+experiment record. Do not combine its indexing rules with musical pitch-class
+or Grandmother interval indexing until their relationship has been explicitly
+tested and recorded.
