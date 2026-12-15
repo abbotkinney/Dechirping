@@ -1,0 +1,107 @@
+{
+  "schema_version": "1",
+  "entry_id": "EXP-THEODORUS-INDEX-SPACE-001",
+  "canonical_name": "Theodorus Purpose Ladder vs Musical Pitch-Class Index Spaces",
+  "aliases": [
+    "Theodorus modulo-12 collision probe"
+  ],
+  "kind": "experiment",
+  "status": "experimental",
+  "medium": "simulation",
+  "family": "index-space cardinality and collision analysis",
+  "definition": "A cardinality-only probe comparing the preserved Theodorus square-index ladder 1..17 with musical pitch classes 0..11. It demonstrates that direct modulo-12 folding is many-to-one; it does not propose or establish a semantic mapping.",
+  "parameters": {
+    "theodorus_square_indices": {
+      "start": 1,
+      "end": 17,
+      "count": 17
+    },
+    "pitch_classes": {
+      "start": 0,
+      "end": 11,
+      "count": 12
+    },
+    "candidate_fold": "square_index % 12",
+    "collision_groups": {
+      "1": [
+        1,
+        13
+      ],
+      "2": [
+        2,
+        14
+      ],
+      "3": [
+        3,
+        15
+      ],
+      "4": [
+        4,
+        16
+      ],
+      "5": [
+        5,
+        17
+      ]
+    },
+    "collision_count": 5,
+    "semantic_mapping_established": false,
+    "gap_units_interpreted_as_semitones": false
+  },
+  "symbol_mapping": null,
+  "encoding": null,
+  "decoding": null,
+  "attribution": {
+    "origin_class": "conversation_artifact",
+    "creator": null,
+    "contributor": [],
+    "source_title": "LWeb marker — Theodorus square alignment",
+    "publisher": null,
+    "source_url": null,
+    "citation": "User-provided Theodorus marker and 17-row square ladder CSV.",
+    "license": null,
+    "attribution_text": null,
+    "credit_status": "unknown",
+    "notes": [
+      "This is a derived comparison test, not a claim that the two index systems share semantics."
+    ]
+  },
+  "verification": {
+    "state": "partially_tested",
+    "claims": [
+      "The preserved Theodorus ladder has 17 square indices and the chord catalogue has 12 pitch classes.",
+      "The candidate square_index modulo 12 fold produces five collision groups: 1/13, 2/14, 3/15, 4/16, and 5/17.",
+      "The probe explicitly leaves semantic_mapping_established false."
+    ],
+    "evidence_ids": [
+      "EV-THEODORUS-INDEX-COLLISIONS"
+    ],
+    "test_conditions": {
+      "comparison": "integer cardinality and modulo-12 fold",
+      "medium": "simulation"
+    },
+    "reviewers": [],
+    "reviewed_utc": null,
+    "limitations": [
+      "No semantic relationship is inferred.",
+      "A richer mapping with additional coordinates, purpose roles, or gap values remains possible.",
+      "The six-alignment schema and HELLO definition are not present in the source marker."
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-THEODORUS-INDEX-COLLISIONS",
+      "class": "test_report",
+      "description": "Three deterministic tests for index cardinalities, modulo-12 collision groups, and the explicit no-semantic-mapping status.",
+      "uri": "research/dechirping/theodorus/test_index_spaces.py",
+      "sha256": null,
+      "created_utc": "2026-12-15T00:00:00Z"
+    }
+  ],
+  "supersedes": null,
+  "related_entries": [
+    "EXP-COMP-AUGURS-CHIRP-001"
+  ],
+  "created_utc": "2026-12-15T00:00:00Z",
+  "updated_utc": null
+}
