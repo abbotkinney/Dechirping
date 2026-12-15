@@ -7,7 +7,8 @@ This folder collects the mathematical notes, reproducible simulation, and histor
 - [Mathematical foundations](mathematics.md): LFM stretch processing, FMCW range/Doppler processing, polyphase codes, HFM Doppler scaling, and ionospheric group delay.
 - [Runnable simulation](simulate_chirps.py): P4 and Frank autocorrelation plus a two-target FMCW range-Doppler example.
 - [Historical notes and source register](historical-notes.md): Bell Labs/Sperry pulse compression, OTHR, LPI waveform literature, naval sonar, and ionospheric sounding.
-- [Composition-chirp beta lab](composition_chirp/README.md): recovered chord catalogue, Augurs/Petrushka synthetic readout tests, and the acre-length calculation.
+- [Composition-chirp beta lab](composition_chirp/README.md): recovered ten-chord catalogue, Augurs/Petrushka synthetic readout tests, Grandmother interval check, and acre-length calculation.
+- [Theodorus purpose/gap ladder](theodorus/README.md): preserved LWeb 1–17 square ladder and 8:9:8 / 9:8:9 marker, kept separate from pitch-class indexing.
 
 ## Run the simulation
 
