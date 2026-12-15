@@ -25,7 +25,112 @@
     "normalization": "1/sqrt(number_of_tones)",
     "offset_rule": "exp(2*pi*i*(pc/12)*n), with pc/12 representing a fraction of full symbol bandwidth",
     "optional_taper": "1/(tone_index+1)",
-    "comparison_chord": "Petrushka [0,1,4,6,7,10]"
+    "comparison_chord": "Petrushka [0,1,4,6,7,10]",
+    "chord_catalogue": {
+      "Petrushka": [
+        0,
+        1,
+        4,
+        6,
+        7,
+        10
+      ],
+      "Augurs": [
+        3,
+        4,
+        7,
+        8,
+        10,
+        11
+      ],
+      "Tristan": [
+        3,
+        5,
+        8,
+        11
+      ],
+      "Mystic": [
+        0,
+        2,
+        5,
+        6,
+        9,
+        10
+      ],
+      "AccordResonance": [
+        0,
+        4,
+        6,
+        7,
+        8,
+        10
+      ],
+      "WholeTone": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "Octatonic": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10
+      ],
+      "ZCell": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "Cluster": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "Grandmother": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "grandmother_interval_sequence": [
+      11,
+      2,
+      9,
+      4,
+      7,
+      6,
+      5,
+      8,
+      3,
+      10,
+      1
+    ]
   },
   "symbol_mapping": {
     "mapping_description": "Each pitch class pc contributes a base chirp multiplied by exp(2*pi*i*(pc/12)*n). Receiver multiplies by conjugate base chirp, applies FFT, interpolates local peaks, and reports 12*bin/N modulo 12.",
@@ -61,10 +166,12 @@
       "At N=512 (SF9), synthetic Augurs readout recovers all six pitch classes with maximum circular error below 0.08 semitone.",
       "At N=512 (SF9), synthetic Petrushka comparison readout recovers all six pitch classes with maximum circular error below 0.08 semitone.",
       "Seeded complex additive noise at 20 dB SNR preserves Augurs pitch-class recovery below 0.12 semitone in this deterministic fixture.",
-      "Amplitude tapering preserves the six tones when eight strongest local peaks are searched; a six-peak search can omit a weak tone."
+      "Amplitude tapering preserves the six tones when eight strongest local peaks are searched; a six-peak search can omit a weak tone.",
+      "The recovered ten-chord catalogue and Grandmother interval sequence are preserved; the interval walk visits all 12 pitch classes."
     ],
     "evidence_ids": [
-      "EV-COMP-AUGURS-BETA-TESTS"
+      "EV-COMP-AUGURS-BETA-TESTS",
+      "EV-COMP-CHORD-CATALOGUE"
     ],
     "test_conditions": {
       "n_samples": 512,
@@ -88,6 +195,14 @@
       "class": "test_report",
       "description": "Seven deterministic unittest cases for base envelope, Augurs/Petrushka readout, seeded 20 dB SNR, taper, acre arithmetic, and input validation.",
       "uri": "research/dechirping/composition_chirp/test_augurs_beta.py",
+      "sha256": null,
+      "created_utc": "2026-12-15T00:00:00Z"
+    },
+    {
+      "evidence_id": "EV-COMP-CHORD-CATALOGUE",
+      "class": "conversation_artifact",
+      "description": "Recovered chirp/chords.py catalogue and Grandmother interval sequence from the user-provided source archive.",
+      "uri": "chirp/chords.py",
       "sha256": null,
       "created_utc": "2026-12-15T00:00:00Z"
     }
