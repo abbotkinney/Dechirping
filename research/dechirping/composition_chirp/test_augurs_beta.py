@@ -3,8 +3,9 @@ import unittest
 import numpy as np
 
 from augurs_beta import (
-    AUGURS_PCS, PETRUSHKA_PCS, acre_length_harmonics, base_chirp,
-    chord_chirp, matched_peak_errors, readout_pitch_classes,
+    AUGURS_PCS, CHORD_CATALOGUE, GRANDMOTHER_INTERVALS, PETRUSHKA_PCS,
+    acre_length_harmonics, base_chirp, chord_chirp, matched_peak_errors,
+    readout_pitch_classes, verify_grandmother_intervals,
 )
 
 
@@ -47,6 +48,17 @@ class CompositionChirpBetaTests(unittest.TestCase):
             2 * result["fundamental_hz"],
         )
         self.assertAlmostEqual(result["fundamental_hz"], 4_712_613.301, places=2)
+
+    def test_recovered_ten_chord_catalogue_is_present(self):
+        self.assertEqual(len(CHORD_CATALOGUE), 10)
+        self.assertEqual(CHORD_CATALOGUE["Augurs"], (3, 4, 7, 8, 10, 11))
+        self.assertEqual(CHORD_CATALOGUE["Petrushka"], (0, 1, 4, 6, 7, 10))
+
+    def test_grandmother_interval_walk_covers_all_twelve_pitch_classes(self):
+        self.assertEqual(
+            GRANDMOTHER_INTERVALS, (11, 2, 9, 4, 7, 6, 5, 8, 3, 10, 1)
+        )
+        self.assertTrue(verify_grandmother_intervals())
 
     def test_invalid_pitch_class_is_rejected(self):
         with self.assertRaises(ValueError):
