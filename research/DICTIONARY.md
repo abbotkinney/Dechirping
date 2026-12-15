@@ -56,6 +56,10 @@ Oscar must not promote an entry to verified solely because an LLM says it is ver
 
 Phonecian Supervisor remains the authority for permissions, grants, leases, and privileged execution. Oscar's eligibility/evidence assessment does not itself authorize a transmission, enrollment, or machine action.
 
+## Current dictionary records
+
+The initial separately identified experiment entry is [EXP-REV-HYMN-ACOUSTIC-001](dictionary/entries/EXP-REV-HYMN-ACOUSTIC-001.json). Its attribution remains unresolved and its physical acoustic path remains unverified. It is deliberately not assigned to an unrecovered historical 50-candidate slot.
+
 ## Canonical record
 
 The machine-readable contract is [`schemas/chirp-dictionary-entry.schema.json`](../schemas/chirp-dictionary-entry.schema.json).
