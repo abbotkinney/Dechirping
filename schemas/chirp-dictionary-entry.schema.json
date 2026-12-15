@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abbotkinney.github.io/Dechirping/schemas/chirp-dictionary-entry.schema.json",
+  "title": "Credited CHIRP Dictionary Entry",
+  "description": "Versioned, provenance-preserving record for a chirp concept, waveform family, modulation, symbol system, or decoder profile. Attribution and verification are separate; unverified candidates remain valid.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "entry_id",
+    "canonical_name",
+    "kind",
+    "status",
+    "medium",
+    "definition",
+    "attribution",
+    "verification",
+    "created_utc"
+  ],
+  "properties": {
+    "schema_version": { "const": "1" },
+    "entry_id": {
+      "type": "string",
+      "pattern": "^(CH-[0-9]{3,}|EXP-[A-Z0-9][A-Z0-9._-]{2,})$"
+    },
+    "canonical_name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "uniqueItems": true
+    },
+    "kind": {
+      "enum": ["waveform", "modulation", "symbol_system", "protocol_profile", "decoder_profile", "experiment"]
+    },
+    "status": {
+      "enum": ["documented", "reproduced", "experimental", "unverified", "refuted"]
+    },
+    "medium": {
+      "enum": ["acoustic", "optical", "rf", "ble", "wifi", "wired", "simulation", "multi", "unknown"]
+    },
+    "family": { "type": ["string", "null"] },
+    "definition": { "type": "string", "minLength": 1 },
+    "parameters": { "type": "object", "additionalProperties": true },
+    "symbol_mapping": { "type": ["object", "null"], "additionalProperties": true },
+    "encoding": { "type": ["object", "null"], "additionalProperties": true },
+    "decoding": { "type": ["object", "null"], "additionalProperties": true },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin_class", "credit_status"],
+      "properties": {
+        "origin_class": {
+          "enum": ["original_work", "published_standard", "publication", "third_party_implementation", "conversation_artifact", "research_hypothesis", "unknown"]
+        },
+        "creator": { "type": ["string", "null"] },
+        "contributor": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "source_title": { "type": ["string", "null"] },
+        "publisher": { "type": ["string", "null"] },
+        "source_url": { "type": ["string", "null"], "format": "uri" },
+        "citation": { "type": ["string", "null"] },
+        "license": { "type": ["string", "null"] },
+        "attribution_text": { "type": ["string", "null"] },
+        "credit_status": {
+          "enum": ["credited", "credit_required", "original_claim", "unknown", "not_applicable"]
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "claims"],
+      "properties": {
+        "state": {
+          "enum": ["not_tested", "partially_tested", "independently_reproduced", "verified_for_profile", "refuted_for_conditions"]
+        },
+        "claims": { "type": "array", "items": { "type": "string" } },
+        "evidence_ids": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "test_conditions": { "type": ["object", "null"], "additionalProperties": true },
+        "reviewers": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "reviewed_utc": { "type": ["string", "null"], "format": "date-time" },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "class", "description"],
+        "properties": {
+          "evidence_id": { "type": "string", "minLength": 1 },
+          "class": {
+            "enum": ["primary_source", "published_reference", "synthetic_fixture", "known_capture", "unknown_capture", "derived_signal", "test_report", "review_record"]
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "uri": { "type": ["string", "null"] },
+          "sha256": { "type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$" },
+          "created_utc": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    },
+    "supersedes": { "type": ["string", "null"] },
+    "related_entries": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "created_utc": { "type": "string", "format": "date-time" },
+    "updated_utc": { "type": ["string", "null"], "format": "date-time" }
+  }
+}
