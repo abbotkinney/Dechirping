@@ -163,22 +163,37 @@
   "verification": {
     "state": "partially_tested",
     "claims": [
-      "At N=512 (SF9), synthetic Augurs readout recovers all six pitch classes with maximum circular error below 0.08 semitone.",
-      "At N=512 (SF9), synthetic Petrushka comparison readout recovers all six pitch classes with maximum circular error below 0.08 semitone.",
-      "Seeded complex additive noise at 20 dB SNR preserves Augurs pitch-class recovery below 0.12 semitone in this deterministic fixture.",
-      "Amplitude tapering preserves the six tones when eight strongest local peaks are searched; a six-peak search can omit a weak tone.",
-      "The recovered ten-chord catalogue and Grandmother interval sequence are preserved; the interval walk visits all 12 pitch classes."
+      "At N=512 (SF9), synthetic readout recovers all ten catalogue chord sets in both up-chirp and down-chirp directions with maximum one-to-one circular pitch-class error below 0.08 semitone.",
+      "All ten catalogue chord sets pass deterministic seeded additive complex-noise readout at 20 dB and 5 dB SNR with maximum one-to-one circular pitch-class error below 0.08 semitone.",
+      "A deterministic 0 dB Cluster stress vector loses one tone; the negative-control test preserves this detection limitation.",
+      "The set-only Cluster and Grandmother catalogue entries are identical (all twelve pitch classes); the ordered Grandmother interval sequence is separate information and visits all twelve pitch classes.",
+      "The tapered Augurs fixture recovers all six expected tones using an eight-peak search.",
+      "The acre square-side and ideal free-space harmonic arithmetic pass deterministic tests."
     ],
     "evidence_ids": [
       "EV-COMP-AUGURS-BETA-TESTS",
-      "EV-COMP-CHORD-CATALOGUE"
+      "EV-COMP-CHORD-BETA-MATRIX",
+      "EV-COMP-CHORD-FORMULA-DISCREPANCY"
     ],
     "test_conditions": {
       "n_samples": 512,
       "spreading_factor": 9,
       "medium": "simulation",
-      "noise": "none except seeded 20 dB SNR beta case",
-      "random_seed": 20261215
+      "noise_snr_db_tested": [
+        20,
+        5
+      ],
+      "negative_control": {
+        "chord": "Cluster",
+        "snr_db": 0,
+        "seed": 20261223,
+        "expected": "one tone is not recovered reliably"
+      },
+      "direction_tested": [
+        "up",
+        "down"
+      ],
+      "random_seed_base": 20261215
     },
     "reviewers": [],
     "reviewed_utc": null,
@@ -186,6 +201,8 @@
       "No RF or acoustic over-the-air test.",
       "No absolute bandwidth or sample-rate profile is selected.",
       "Tapered tones may be omitted by a fixed six-peak search.",
+      "Cluster all-tone recovery is not reliable in the recorded seeded 0 dB stress case.",
+      "The historical Ghost Chirp message-49 extract uses an offset expression scaled by 1/N; its matching chirp_lm context has not been recovered, so the discrepancy is unresolved.",
       "This is a synthetic software fixture, not evidence of a deployed modem."
     ]
   },
@@ -193,16 +210,24 @@
     {
       "evidence_id": "EV-COMP-AUGURS-BETA-TESTS",
       "class": "test_report",
-      "description": "Seven deterministic unittest cases for base envelope, Augurs/Petrushka readout, seeded 20 dB SNR, taper, acre arithmetic, and input validation.",
+      "description": "Augurs/Petrushka baseline beta checks for base envelope, chord readout, seeded noise, taper, acre arithmetic, and input validation.",
       "uri": "research/dechirping/composition_chirp/test_augurs_beta.py",
       "sha256": null,
       "created_utc": "2026-12-15T00:00:00Z"
     },
     {
-      "evidence_id": "EV-COMP-CHORD-CATALOGUE",
+      "evidence_id": "EV-COMP-CHORD-BETA-MATRIX",
+      "class": "test_report",
+      "description": "Ten chord-family matrix: N=512 up/down readout, seeded 20 dB and 5 dB noise, 0 dB Cluster negative control, and Cluster/Grandmother set comparison.",
+      "uri": "research/dechirping/composition_chirp/test_augurs_beta.py",
+      "sha256": null,
+      "created_utc": "2026-12-15T00:00:00Z"
+    },
+    {
+      "evidence_id": "EV-COMP-CHORD-FORMULA-DISCREPANCY",
       "class": "conversation_artifact",
-      "description": "Recovered chirp/chords.py catalogue and Grandmother interval sequence from the user-provided source archive.",
-      "uri": "chirp/chords.py",
+      "description": "Recovered chirp/chords.py uses offset exp(2πi*(pc/12)*n); older Ghost Chirp message-49 extraction uses exp(2πi*(pc/12)*n/N). Matching chirp_lm context remains unresolved.",
+      "uri": "research/ghost-chirp/code/49_stravinsky_chord_simulation.py",
       "sha256": null,
       "created_utc": "2026-12-15T00:00:00Z"
     }
