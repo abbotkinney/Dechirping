@@ -24,7 +24,16 @@ The base chirp is the quadratic-phase form already present in the recovered
 `exp(2πi · (pc/12) · n)`; the sum is normalized by `sqrt(number_of_tones)`.
 The readout multiplies by the conjugate base chirp, FFTs the result, and uses
 parabolic peak interpolation. The reported pitch class is
-`12 · interpolated_bin / N`, modulo 12.
+`12 · interpolated_bin / N`, modulo 12. Peak errors use one-to-one assignment,
+so a detected peak cannot satisfy multiple expected tones.
+
+The baseline offset expression follows recovered canonical `chirp/chords.py`:
+`exp(2πi · (pc/12) · n)`. The older extracted
+`research/ghost-chirp/code/49_stravinsky_chord_simulation.py` instead uses
+`exp(2πi · (pc/12) · n/N)`. These are not equivalent. The older extract is
+preserved as a historical discrepancy; its matching `chirp_lm` context must
+be recovered before deciding whether this represents a different
+normalization or an error.
 
 **N=512 is SF9** because `512 = 2^9`. With the recovered convention, this
 means each pitch-class offset is a fraction of the full symbol bandwidth.
@@ -40,18 +49,9 @@ python -m unittest discover -s research/dechirping/composition_chirp -v
 python research/dechirping/composition_chirp/augurs_beta.py
 ```
 
-The deterministic beta suite checks:
-- constant envelope of the base chirp;
-- Augurs and Petrushka synthetic readout at N=512 / SF9;
-- Augurs readout with seeded complex noise at 20 dB SNR;
-- the optional amplitude taper;
-- acre-length arithmetic and harmonic scaling;
-- invalid pitch-class rejection.
+The deterministic beta suite checks all ten catalogue entries in both up- and down-chirp directions at N=512 / SF9, plus seeded complex-noise trials at 20 dB and 5 dB SNR. It also checks the tapered Augurs fixture, the Grandmother interval walk, acre arithmetic, and input validation.
 
-These are **synthetic software tests**, not acoustic or RF captures and not
-proof of over-the-air performance. The taper test deliberately searches eight
-peaks: when amplitudes are tapered, the six strongest local maxima can omit a
-weak chord tone. That limitation is recorded rather than hidden.
+Cluster and Grandmother currently share the same all-12-pitch-class set. The Grandmother ordered interval law is separate information; the set-only chord representation does not encode that order. A seeded 0 dB Cluster stress vector is deliberately expected to lose one tone badly. This records a detection limit rather than claiming a successful decode. These are **synthetic software tests**, not acoustic or RF captures and not proof of over-the-air performance.
 
 ## Lexicon note: induction and inducement
 
@@ -88,8 +88,13 @@ this folder are a small, self-contained beta adaptation; they do not replace
 the recovered source or claim that the historical `dechirping` catalogue
 has been fully restored.
 
-Next research additions should give the remaining chord families their own
-readout/noise tests and preserve the Theodorus purpose/gap ladder as a separate
-experiment record. Do not combine its indexing rules with musical pitch-class
-or Grandmother interval indexing until their relationship has been explicitly
-tested and recorded.
+The Theodorus folder includes a cardinality-only comparison probe. A naive
+modulo-12 fold maps 17 square indices onto 12 pitch classes and creates five
+collision pairs: 1/13, 2/14, 3/15, 4/16, and 5/17. This proves only that direct
+modulo-12 identification is lossy; it does not establish or reject a richer
+mapping with extra coordinates, roles, or gap information.
+
+The 17-step purpose/gap ladder, 12 pitch classes, and ordered Grandmother
+interval walk remain distinct data structures. The full six alignments and
+HELLO definition still need source recovery; no mapping or wire-field
+interpretation is inferred from these tests.
