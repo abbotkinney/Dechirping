@@ -1,33 +1,30 @@
-# Theodorus purpose/gap ladder — preserved research marker
+# Theodorus / pitch-class index-space comparison
 
-This is a separate research track from composition-chord pitch classes and
-the Grandmother interval walk. It preserves the uploaded LWeb marker and its
-17-row CSV without converting the ladder into a wire format or assigning
-unprovided protocol semantics.
+This experiment is a **cardinality and collision probe**, not a semantic
+crosswalk.
 
-## Source claims preserved
+The preserved Theodorus marker has square indices 1 through 17. The chord
+catalogue uses pitch classes 0 through 11. A naive modulo-12 fold creates
+five collision pairs:
 
-- Purpose/anchor indexing uses square indices 1 through 17.
-- The radial construction approaches √k and terminates at √17.
-- The forward dual circle is 8:9:8; the inverse is 9:8:9.
-- Gap units may scale with square index k, independently of semitone labels.
-- Gaps are first-class; square 17 is marked as the purpose cap/terminus.
-- The marker says the Tristan ID call remains valid and that the purpose
-  alphabet may index into this ladder rather than raw semitone 1.
+- 1 and 13 -> pitch class 1
+- 2 and 14 -> pitch class 2
+- 3 and 15 -> pitch class 3
+- 4 and 16 -> pitch class 4
+- 5 and 17 -> pitch class 5
 
-The CSV retains all 17 supplied rows, including their angles, gap_units, and
-role labels. No rows or angle values are regenerated here.
+Therefore, direct modulo-12 identification cannot preserve all 17 anchor
+identities. This does **not** rule out a richer relationship carrying extra
+coordinates, purpose roles, or gap values.
 
-## Separation and open questions
+The probe returns `semantic_mapping_established: false`. It does not map
+square indices to pitch classes, and it does not interpret `gap_units` as
+semitone intervals. The six-alignment and HELLO definitions are not present in
+the source marker and remain open recovery tasks.
 
-This marker does not contain the full six-alignment schema or a complete
-HELLO definition. Those must be recovered from their source artifacts rather
-than inferred from this ladder. The ladder is not yet reconciled with the
-Grandmother interval law, the ten-chord pitch-class catalogue, or any RP13/
-RP13E/LWeb wire fields. Keep those systems distinct until a documented
-mapping and tests establish their relationship.
+Run:
 
-## Files
-
-- `theodorus_lweb_marker.md`: preserved source marker.
-- `theodorus_lweb_squares.csv`: preserved 17-row numeric table.
+```sh
+python research/dechirping/theodorus/compare_index_spaces.py
+python -m unittest discover -s research/dechirping/theodorus -v
+```
