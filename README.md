@@ -50,3 +50,7 @@ The current main branch contains owner-admission/replay files but does not conta
 python -m unittest test_owner_guard -v
 cd rust && cargo test
 ```
+
+## Credited CHIRP dictionary
+
+The credited, evidence-backed dictionary extends the 50-candidate research ledger without inventing missing historical entries. Its attribution/verification policy is in [research/DICTIONARY.md](research/DICTIONARY.md), with the machine-readable contract in [schemas/chirp-dictionary-entry.schema.json](schemas/chirp-dictionary-entry.schema.json). Oscar evaluates evidence and completeness; Phonecian Supervisor remains the authority for grants and privileged execution.
