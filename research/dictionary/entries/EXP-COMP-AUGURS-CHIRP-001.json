@@ -1,0 +1,99 @@
+{
+  "schema_version": "1",
+  "entry_id": "EXP-COMP-AUGURS-CHIRP-001",
+  "canonical_name": "Augurs Composition-Chirp Superposition",
+  "aliases": [
+    "Augurs chord chirp",
+    "Stravinsky Augurs beta"
+  ],
+  "kind": "symbol_system",
+  "status": "experimental",
+  "medium": "simulation",
+  "family": "frequency-offset base-chirp superposition",
+  "definition": "Synthetic composition-chirp experiment mapping the Augurs pitch-class set [3,4,7,8,10,11] onto simultaneous frequency-offset copies of a quadratic-phase base chirp. Dechirp plus FFT peak interpolation reads the pitch classes back.",
+  "parameters": {
+    "n_samples": 512,
+    "spreading_factor": 9,
+    "pitch_classes": [
+      3,
+      4,
+      7,
+      8,
+      10,
+      11
+    ],
+    "normalization": "1/sqrt(number_of_tones)",
+    "offset_rule": "exp(2*pi*i*(pc/12)*n), with pc/12 representing a fraction of full symbol bandwidth",
+    "optional_taper": "1/(tone_index+1)",
+    "comparison_chord": "Petrushka [0,1,4,6,7,10]"
+  },
+  "symbol_mapping": {
+    "mapping_description": "Each pitch class pc contributes a base chirp multiplied by exp(2*pi*i*(pc/12)*n). Receiver multiplies by conjugate base chirp, applies FFT, interpolates local peaks, and reports 12*bin/N modulo 12.",
+    "readout": "readout_pitch_classes"
+  },
+  "encoding": {
+    "artifact": "research/dechirping/composition_chirp/augurs_beta.py::chord_chirp",
+    "status": "experimental beta implementation"
+  },
+  "decoding": {
+    "artifact": "research/dechirping/composition_chirp/augurs_beta.py::readout_pitch_classes",
+    "status": "synthetic beta tests pass"
+  },
+  "attribution": {
+    "origin_class": "conversation_artifact",
+    "creator": null,
+    "contributor": [],
+    "source_title": "Chirp Ghost DeepSeek session — chord_chirp_investigation / msg 49",
+    "publisher": null,
+    "source_url": null,
+    "citation": "Recovered user-provided export in chirp-modules-and-entries.zip; Stravinsky chord-superposition experiment and catalogue.",
+    "license": null,
+    "attribution_text": null,
+    "credit_status": "unknown",
+    "notes": [
+      "The historical chord/pitch-class object is not attributed to the chat export; the chirp mapping and beta adaptation are conversation-derived.",
+      "No third-party code license was present in the recovered package."
+    ]
+  },
+  "verification": {
+    "state": "partially_tested",
+    "claims": [
+      "At N=512 (SF9), synthetic Augurs readout recovers all six pitch classes with maximum circular error below 0.08 semitone.",
+      "At N=512 (SF9), synthetic Petrushka comparison readout recovers all six pitch classes with maximum circular error below 0.08 semitone.",
+      "Seeded complex additive noise at 20 dB SNR preserves Augurs pitch-class recovery below 0.12 semitone in this deterministic fixture.",
+      "Amplitude tapering preserves the six tones when eight strongest local peaks are searched; a six-peak search can omit a weak tone."
+    ],
+    "evidence_ids": [
+      "EV-COMP-AUGURS-BETA-TESTS"
+    ],
+    "test_conditions": {
+      "n_samples": 512,
+      "spreading_factor": 9,
+      "medium": "simulation",
+      "noise": "none except seeded 20 dB SNR beta case",
+      "random_seed": 20261215
+    },
+    "reviewers": [],
+    "reviewed_utc": null,
+    "limitations": [
+      "No RF or acoustic over-the-air test.",
+      "No absolute bandwidth or sample-rate profile is selected.",
+      "Tapered tones may be omitted by a fixed six-peak search.",
+      "This is a synthetic software fixture, not evidence of a deployed modem."
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-COMP-AUGURS-BETA-TESTS",
+      "class": "test_report",
+      "description": "Seven deterministic unittest cases for base envelope, Augurs/Petrushka readout, seeded 20 dB SNR, taper, acre arithmetic, and input validation.",
+      "uri": "research/dechirping/composition_chirp/test_augurs_beta.py",
+      "sha256": null,
+      "created_utc": "2026-12-15T00:00:00Z"
+    }
+  ],
+  "supersedes": null,
+  "related_entries": [],
+  "created_utc": "2026-12-15T00:00:00Z",
+  "updated_utc": null
+}
