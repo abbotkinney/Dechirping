@@ -11,8 +11,31 @@ C_M_S = 299_792_458.0
 SQ_FT_PER_ACRE = 43_560.0
 M_PER_FT = 0.3048
 
-AUGURS_PCS = (3, 4, 7, 8, 10, 11)
-PETRUSHKA_PCS = (0, 1, 4, 6, 7, 10)
+CHORD_CATALOGUE = {
+    "Petrushka": (0, 1, 4, 6, 7, 10),
+    "Augurs": (3, 4, 7, 8, 10, 11),
+    "Tristan": (3, 5, 8, 11),
+    "Mystic": (0, 2, 5, 6, 9, 10),
+    "AccordResonance": (0, 4, 6, 7, 8, 10),
+    "WholeTone": (0, 2, 4, 6, 8, 10),
+    "Octatonic": (0, 1, 3, 4, 6, 7, 9, 10),
+    "ZCell": (0, 1, 4, 5),
+    "Cluster": tuple(range(12)),
+    "Grandmother": tuple(range(12)),
+}
+AUGURS_PCS = CHORD_CATALOGUE["Augurs"]
+PETRUSHKA_PCS = CHORD_CATALOGUE["Petrushka"]
+GRANDMOTHER_INTERVALS = (11, 2, 9, 4, 7, 6, 5, 8, 3, 10, 1)
+
+
+def verify_grandmother_intervals(intervals: tuple[int, ...] = GRANDMOTHER_INTERVALS) -> bool:
+    """Return whether the interval walk visits all 12 pitch classes."""
+    if len(intervals) != 11 or any(not 1 <= int(iv) <= 11 for iv in intervals):
+        return False
+    pcs = [0]
+    for interval in intervals:
+        pcs.append((pcs[-1] + interval) % 12)
+    return set(pcs) == set(range(12))
 
 
 def base_chirp(n_samples: int) -> np.ndarray:
@@ -99,6 +122,9 @@ if __name__ == "__main__":
           [round(p["semitone"], 4) for p in peaks])
     print("Augurs maximum pitch-class error:",
           round(max(matched_peak_errors(AUGURS_PCS, peaks)), 6))
+    print("Recovered chord catalogue entries:", len(CHORD_CATALOGUE))
+    print("Grandmother interval walk covers all 12 pitch classes:",
+          verify_grandmother_intervals())
     acre = acre_length_harmonics(5)
     print("Square-acre side (m):", round(acre["square_side_m"], 6))
     print("Square-acre wavelength fundamental (Hz):",
